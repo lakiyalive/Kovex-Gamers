@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kovex Gamers</title>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="titlebar" id="titlebar">
+    <div class="tb-left">
+      <img src="logo.png" alt="K">
+      <span>Kovex Gamers</span>
+      <span class="tb-ver">v10.1.0</span>
+      <span class="tb-pill" id="tbStatus">OFFLINE</span>
+    </div>
+    <div class="tb-btns">
+      <button id="winMin" title="Minimize">─</button>
+      <button id="winMax" title="Maximize">□</button>
+      <button id="winClose" class="danger" title="Close">✕</button>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <img src="logo.png" class="auth-logo" alt="Kovex Gamers">
+      <h1>Kovex Gamers</h1>
+      <p class="auth-sub">Discord-Style Chat, Servers, Roles, Screen Share &amp; Voice</p>
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="active">Login</button>
+        <button type="button" id="tabRegister">Create Account</button>
+      </div>
+      <form id="authForm">
+        <div id="regFields" class="hidden" style="display:flex;flex-direction:column;gap:9px">
+          <input id="authDisplay" type="text" placeholder="Display Name (e.g. LAKIYA LIVE)">
+          <input id="authUsername" type="text" placeholder="Username (e.g. lakiyalive)">
+        </div>
+        <input id="authEmail" type="email" placeholder="Gmail Address" required>
+        <input id="authPassword" type="password" placeholder="Password (min 6 chars)" required>
+        <button type="submit" class="btn-primary" id="authSubmit">Sign In</button>
+      </form>
+      <div class="auth-or">OR</div>
+      <button type="button" class="btn-google" id="btnGoogleLogin">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.82-.07-1.64-.21-2.44H12v4.62h6.45a5.51 5.51 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.8z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.93l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.27a7.2 7.2 0 0 1 0-4.54V6.62H1.28a12 12 0 0 0 0 10.76l4-3.11z"/><path fill="#EA4335" d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.11c.95-2.84 3.6-4.95 6.72-4.95z"/></svg>
+      Continue with Google / Gmail
+    </button>
+      <div class="api-row">
+        <input id="apiUrlInput" type="text" placeholder="https://kovex-gamers-api.lakiyalive.workers.dev">
+        <button type="button" class="btn-sec" id="saveApiBtn">Save API</button>
+      </div>
+      <div class="auth-err" id="authErr"></div>
+      <div class="auth-note">Your Gmail is kept private. Powered by <a href="#" id="ytBrandLink" style="color:#ff4d4f;font-weight:700;text-decoration:none">LAKIYA LIVE</a>.</div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app-shell hidden" id="appShell">
+    <nav class="rail" id="rail"></nav>
+    <aside class="sidebar">
+      <div class="side-header" id="sideHeader"><span>Kovex Gamers</span></div>
+      <div class="side-scroll" id="sideBody"></div>
+      <div class="voice-bar hidden" id="voiceBar">
+        <div class="vb-top">
+          <div>
+            <div class="vb-status">● Voice Connected</div>
+            <div class="vb-room" id="vbRoom">Voice</div>
+          </div>
+          <button class="btn-danger" id="vbLeave" style="padding:4px 8px;font-size:11px">Leave</button>
+        </div>
+        <div class="vb-controls" style="grid-template-columns:repeat(5,1fr)">
+          <button class="vb-btn" id="vbMute" title="Mute / Unmute">🎙</button>
+          <button class="vb-btn" id="vbDeaf" title="Deafen">🎧</button>
+          <button class="vb-btn" id="vbScreen" title="Share Screen">🖥</button>
+          <button class="vb-btn" id="vbCam" title="Toggle Camera">📹</button>
+          <button class="vb-btn" id="vbSound" title="Soundboard">🎵</button>
+        </div>
+        <div class="vb-peers" id="vbPeers"></div>
+      </div>
+      <div class="self-bar">
+        <div id="selfAv" class="av sm">K</div>
+        <div class="self-info" id="selfInfoClick">
+          <div class="self-name" id="selfName">Gamer</div>
+          <div class="self-sub" id="selfSub">@gamer</div>
+        </div>
+        <button class="icon-btn" id="btnSettings" title="User Settings">⚙</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="top-bar">
+        <button class="icon-btn mobile-menu-btn" id="btnMobileMenu">☰</button>
+        <div class="tb-title" id="topTitle">👥 Friends</div>
+        <div class="tb-topic" id="topTopic"></div>
+        <div class="tb-actions">
+          <button class="icon-btn hidden" id="btnCallDm" title="Start Voice Call">📞</button>
+          <button class="icon-btn hidden" id="btnMuteCh" title="Mute / Unmute Notifications">🔔</button>
+          <button class="icon-btn" id="btnBookmarks" title="Saved Bookmarks">🔖</button>
+          <button class="icon-btn hidden" id="btnPins" title="Pinned Messages">📌</button>
+          <button class="icon-btn" id="btnQuickSwitch" title="Quick Switcher (Ctrl+K)">⌘</button>
+          <button class="icon-btn hidden" id="btnSearch" title="Search Messages">🔍</button>
+          <button class="icon-btn hidden" id="btnToggleMembers" title="Toggle Member List">👥</button>
+        </div>
+      </header>
+
+      <div class="media-stage hidden" id="mediaStage"></div>
+
+      <div class="content-split">
+        <!-- Friends View -->
+        <section class="friends-pane" id="friendsPane">
+          <div class="ftabs">
+            <button class="ftab active" data-ftab="online">Online</button>
+            <button class="ftab" data-ftab="all">All</button>
+            <button class="ftab" data-ftab="pending">Pending</button>
+          </div>
+          <form class="add-friend-box" id="addFriendForm">
+            <input id="addFriendInput" type="text" placeholder="Add friend by @username or KVG-XXXXX">
+            <button type="submit" class="btn-primary">Send Request</button>
+          </form>
+          <div id="friendsList"></div>
+        </section>
+
+        <!-- Chat View -->
+        <section class="chat-pane hidden" id="chatPane">
+          <div class="welcome-banner hidden" id="welcomeBanner"></div>
+          <div class="msg-list" id="msgList"></div>
+          <div class="composer-wrap">
+            <div class="slash-pop hidden" id="slashPop"></div>
+            <div class="typing-bar" id="typingBar"></div>
+            <div class="reply-bar hidden" id="replyBar"></div>
+            <div class="attach-bar hidden" id="attachBar"></div>
+            <div class="locked-banner hidden" id="lockedBanner">🔒 This channel is read-only. Only moderators can send messages.</div>
+            <form class="composer" id="composerForm">
+              <input type="file" id="attachInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+              <button type="button" class="icon-btn" id="btnAttach" title="Upload Image (max 350KB)">📷</button>
+              <button type="button" class="icon-btn" id="btnPoll" title="Create Poll">📊</button>
+              <button type="button" class="icon-btn" id="btnEmojiDrawer" title="Emoji Picker">😀</button>
+              <input type="text" id="msgInput" placeholder="Message..." autocomplete="off">
+              <button type="submit" class="btn-primary" style="padding:7px 14px;font-size:12.5px">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Right Member List Panel -->
+        <aside class="member-panel hidden" id="memberPanel"></aside>
+        <aside class="thread-panel hidden" id="threadPanel">
+          <div class="thread-head"><span>🧵 Thread</span><button class="icon-btn" id="btnCloseThread">✕</button></div>
+          <div class="thread-msgs" id="threadMsgs"></div>
+          <form class="thread-form" id="threadForm">
+            <input id="threadInput" placeholder="Reply in thread..." autocomplete="off">
+            <button type="submit" class="btn-primary" style="padding:6px 10px;font-size:12px">Send</button>
+          </form>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-bg hidden" id="otpModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>🔐 Gmail Verification</h3><button class="icon-btn" data-close="otpModal">✕</button></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Enter the 6-digit code sent to your Gmail address.</p>
+      <form id="otpForm" style="display:flex;flex-direction:column;gap:10px">
+        <input id="otpCodeInput" type="text" maxlength="6" placeholder="000000" style="text-align:center;font-size:24px;letter-spacing:8px;padding:12px;background:#11131a;border:1px solid var(--line);border-radius:10px">
+        <button type="submit" class="btn-primary">Verify &amp; Sign In</button>
+        <button type="button" class="btn-sec" id="btnResendOtp">Resend Code</button>
+      </form>
+      <div class="auth-err" id="otpError"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="groupModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>Create or Join Server</h3><button class="icon-btn" data-close="groupModal">✕</button></div>
+      <form id="createGroupForm" class="field">
+        <label>Create New Server</label>
+        <input id="newGroupName" placeholder="e.g. Kovex Squad" required>
+        <button type="submit" class="btn-primary" style="margin-top:6px">Create Server</button>
+      </form>
+      <div style="border-top:1px solid var(--line);margin:14px 0"></div>
+      <form id="joinGroupForm" class="field">
+        <label>Join with Invite Code</label>
+        <input id="joinInviteCode" placeholder="e.g. AB12CD" required>
+        <button type="submit" class="btn-ok" style="margin-top:6px">Join Server</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="channelModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>Create Channel</h3><button class="icon-btn" data-close="channelModal">✕</button></div>
+      <form id="createChannelForm">
+        <div class="field"><label>Channel Name</label><input id="chNameInput" placeholder="e.g. clips" required></div>
+        <div class="field"><label>Type</label><select id="chTypeInput"><option value="text">Text Channel (#)</option><option value="voice">Voice Channel (🔊)</option></select></div>
+        <div class="field"><label>Category</label><input id="chCatInput" value="TEXT CHANNELS"></div>
+        <div class="field"><label>Topic</label><input id="chTopicInput" placeholder="Optional description"></div>
+        <div class="field"><label>Slowmode (seconds)</label><input id="chSlowInput" type="number" min="0" max="300" value="0"></div>
+        <label style="display:flex;gap:8px;font-size:12.5px;margin-bottom:12px"><input type="checkbox" id="chLockInput"> Read-only (Locked)</label>
+        <button type="submit" class="btn-primary" style="width:100%">Create Channel</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="serverSecModal">
+    <div class="modal wide">
+      <div class="modal-head"><h3>🛡 Server Settings &amp; Security</h3><button class="icon-btn" data-close="serverSecModal">✕</button></div>
+      <div class="modal-tabs" id="serverTabs">
+        <button type="button" data-stab="overview" class="active">Overview</button>
+        <button type="button" data-stab="profile">Server Profile</button>
+        <button type="button" data-stab="members">Members</button>
+        <button type="button" data-stab="roles">Roles</button>
+        <button type="button" data-stab="channels">Channels</button>
+        <button type="button" data-stab="invites">Invites</button>
+        <button type="button" data-stab="safety">Safety Setup</button>
+        <button type="button" data-stab="templates">Templates</button>
+        <button type="button" data-stab="events">Events</button>
+        <button type="button" data-stab="leaderboard">Leaderboard</button>
+        <button type="button" data-stab="webhooks">Webhooks</button>
+        <button type="button" data-stab="audit">Audit Log</button>
+      </div>
+      <div id="serverTabBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="settingsModal">
+    <div class="modal dc-settings">
+      <div class="dc-set-nav" id="dcSetNav">
+        <div class="dc-nav-cat">User Settings</div>
+        <button type="button" class="dc-nav-btn" data-dcpane="account">👤 My Account</button>
+        <button type="button" class="dc-nav-btn active" data-dcpane="profile">🎨 Profiles</button>
+        <div class="dc-nav-sep"></div>
+        <div class="dc-nav-cat">App Settings</div>
+        <button type="button" class="dc-nav-btn" data-dcpane="voice">🎙 Voice &amp; Video</button>
+        <button type="button" class="dc-nav-btn" data-dcpane="appearance">🖌 Appearance</button>
+        <button type="button" class="dc-nav-btn" data-dcpane="notifications">🔔 Notifications</button>
+        <button type="button" class="dc-nav-btn" data-dcpane="system">⚙ System &amp; Hotkeys</button>
+        <button type="button" class="dc-nav-btn" id="btnOpenShopFromSet">🛍 Kovex Shop</button>
+        <div class="dc-nav-sep"></div>
+        <button type="button" class="dc-nav-btn danger" id="btnLogout">🚪 Log Out</button>
+      </div>
+      <form id="settingsForm" class="dc-set-main">
+        <div class="dc-close-wrap">
+          <button type="button" class="dc-close-circle" data-close="settingsModal" title="Close">✕</button>
+          <span class="dc-close-esc">ESC</span>
+        </div>
+        <div class="dc-set-scroll">
+          <!-- MY ACCOUNT -->
+          <div class="dc-pane" data-dcpanel="account">
+            <div class="dc-set-head"><h2>My Account</h2></div>
+            <div class="dc-acct-box">
+              <div class="dc-acct-banner" id="dcAcctBanner"></div>
+              <div class="dc-acct-top">
+                <div class="dc-acct-id">
+                  <div class="dc-card-av" id="dcAcctAv" style="width:68px;height:68px;font-size:24px">K</div>
+                  <div style="padding-bottom:6px">
+                    <div style="font-size:17px;font-weight:700;color:#fff" id="dcAcctName">User</div>
+                    <div style="font-size:12px;color:#b5bac1" id="dcAcctSub">@user</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn-sec" id="btnShowRecap">📊 Checkpoint</button><button type="button" class="btn-primary" id="dcGoEditProfile">Edit User Profile</button></div>
+              </div>
+              <div class="dc-acct-fields">
+                <div class="dc-acct-row">
+                  <div><div class="dc-acct-lbl">Username</div><div class="dc-acct-val" id="dcAcctUser">—</div></div>
+                </div>
+                <div class="dc-acct-row">
+                  <div><div class="dc-acct-lbl">Friend Code</div><div class="dc-acct-val" id="dcAcctCode">—</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="dc-acct-fields" style="margin:0 0 14px">
+              <div class="dc-acct-lbl">Password &amp; Security</div>
+              <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#dbdee1"><input type="checkbox" id="set2faToggle"> Require Gmail OTP (2FA) on login</label>
+              <div>
+                <button type="button" class="btn-sec" id="btnRevokeDevices">Sign Out Other Devices</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROFILES (DISCORD SPLIT VIEW WITH LIVE PREVIEW) -->
+          <div class="dc-pane active" data-dcpanel="profile">
+            <div class="dc-set-head"><h2>Profiles</h2></div>
+            <div class="dc-profile-grid">
+              <div>
+                <div class="field"><label>Display Name</label><input id="setDisplay" required></div>
+                <div class="field">
+                  <label>Profile Photo / Animated GIF (up to 10MB · auto-optimized)</label>
+                  <div class="upload-row">
+                    <label class="btn-sec" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:6px">
+                      📷 Upload Photo / GIF
+                      <input type="file" id="setAvatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                    </label>
+                    <button type="button" class="btn-sec" id="btnClearAvatar">Remove</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Profile Banner / Animated GIF (up to 10MB · auto-optimized)</label>
+                  <div class="upload-row">
+                    <label class="btn-sec" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:6px">
+                      🖼 Upload Banner / GIF
+                      <input type="file" id="setBannerFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                    </label>
+                    <button type="button" class="btn-sec" id="btnClearBanner">Remove</button>
+                    <button type="button" class="btn-primary" id="btnShopInline" style="padding:6px 10px;font-size:12px">🛍 Shop Effects</button>
+                  </div>
+                </div>
+                <div class="field"><label>Custom Status</label><input id="setCustomStatus" placeholder="e.g. Playing Valorant"></div>
+                <div class="field"><label>About Me (Bio)</label>
+                  <div class="wysiwyg-bar">
+                    <button type="button" data-fmt="**"><b>B</b></button>
+                    <button type="button" data-fmt="*"><i>I</i></button>
+                    <button type="button" data-fmt="||">Spoiler</button>
+                    <button type="button" data-fmt="`">&lt;/&gt;</button>
+                    <span class="bio-count" id="bioCharCount">0 / 300</span>
+                  </div>
+                  <textarea id="setBio" rows="4" maxlength="300" placeholder="Tell gamers about you..."></textarea>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div class="field"><label>Display Name Font</label>
+                    <select id="setNameFont">
+                      <option value="">Default</option>
+                      <option value="nf-mono">Tech Mono</option>
+                      <option value="nf-bold">Bold Display</option>
+                      <option value="nf-serif">Royal Serif</option>
+                      <option value="nf-pixel">Impact Gaming</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Name Effect</label>
+                    <select id="setNameEffect">
+                      <option value="">None</option>
+                      <option value="ne-shimmer">Gradient Shimmer</option>
+                      <option value="ne-neon">Neon Cyber Glow</option>
+                      <option value="ne-gold">Golden Shine</option>
+                      <option value="ne-prism">Rainbow Prism</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field"><label>Profile Privacy</label>
+                  <select id="setProfilePrivacy">
+                    <option value="everyone">🌐 Everyone can view my bio</option>
+                    <option value="servers">🛡 Small Servers &amp; Friends</option>
+                    <option value="friends">👥 Friends Only</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Banner Color</label>
+                  <div class="dc-swatch-row">
+                    <input id="setBannerColor" type="color" style="width:48px;height:32px;padding:2px;border-radius:6px">
+                    <div class="dc-swatch" data-pcol="#5865f2" style="background:#5865f2" title="Blurple"></div>
+                    <div class="dc-swatch" data-pcol="#eb459e" style="background:#eb459e" title="Fuchsia"></div>
+                    <div class="dc-swatch" data-pcol="#23a55a" style="background:#23a55a" title="Emerald"></div>
+                    <div class="dc-swatch" data-pcol="#f0b232" style="background:#f0b232" title="Gold"></div>
+                    <div class="dc-swatch" data-pcol="#06b6d4" style="background:#06b6d4" title="Cyan"></div>
+                    <div class="dc-swatch" data-pcol="#1e1f22" style="background:#1e1f22" title="Charcoal"></div>
+                  </div>
+                </div>
+                <div class="field"><label>Presence Mode</label>
+                  <select id="setPresence">
+                    <option value="online">🟢 Online</option>
+                    <option value="idle">🟡 Idle</option>
+                    <option value="dnd">🔴 Do Not Disturb</option>
+                    <option value="invisible">⚫ Invisible</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <div class="dc-preview-label">Preview</div>
+                <div class="dc-card"><div class="dc-card-fx" id="dcCardFullFx"></div>
+                  <div class="dc-card-banner" id="dcPrevBanner"><div class="fx-layer" id="dcPrevFx"></div></div>
+                  <div class="dc-card-av-wrap">
+                    <div class="dc-card-av" id="dcPrevAv">
+                      <span id="dcPrevAvLetter">K</span>
+                      <span class="dc-status-dot online" id="dcPrevDot"></span>
+                    </div>
+                  </div>
+                  <div class="dc-status-bubble hidden" id="dcPrevStatus"></div>
+                  <div class="dc-card-body">
+                    <div class="dc-card-name" id="dcPrevName">LAKIYA LIVE</div>
+                    <div class="dc-card-user">
+                      <span id="dcPrevUser">@user</span>
+                      <span class="dc-code-pill" id="dcPrevCode">KVX-0000</span>
+                    </div>
+                    <div class="dc-card-sep"></div>
+                    <div class="dc-card-sec-title">About Me</div>
+                    <div class="dc-card-bio" id="dcPrevBio">No bio yet.</div>
+                    <div class="dc-card-sep"></div>
+                    <div style="font-size:11px;color:#949ba4;display:flex;align-items:center;gap:6px">🎮 <span>Kovex Gamers Member</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VOICE & VIDEO -->
+          <div class="dc-pane" data-dcpanel="voice">
+            <div class="dc-set-head"><h2>Voice &amp; Video</h2></div>
+            <div class="field"><label>🎙 Microphone Input</label><select id="setMicSelect"><option value="">Default Microphone</option></select></div>
+            <div class="field"><label>🎧 Speaker / Headset Output</label><select id="setSpkSelect"><option value="">Default Speaker</option></select></div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#dbdee1;margin-top:8px"><input type="checkbox" id="setNoiseToggle" checked> Noise Suppression &amp; Echo Cancellation</label>
+          </div>
+
+          <!-- APPEARANCE -->
+          <div class="dc-pane" data-dcpanel="appearance">
+            <div class="dc-set-head"><h2>Appearance</h2></div>
+            <div class="field"><label>App Theme</label><select id="setTheme"><option value="dark">Discord Dark</option><option value="amoled">AMOLED Black</option><option value="midnight">Midnight Blue</option><option value="light">Light Mode</option></select></div>
+            <div class="field"><label>Chat Font Size (<span id="fontSizeVal">14</span>px)</label><input type="range" id="setFontSize" min="12" max="17" value="14"></div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#dbdee1;margin-top:8px"><input type="checkbox" id="setCompactToggle"> Compact Chat Mode</label>
+          </div>
+
+          <!-- NOTIFICATIONS -->
+          <div class="dc-pane" data-dcpanel="notifications">
+            <div class="dc-set-head"><h2>Notifications</h2></div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#dbdee1;margin-top:4px"><input type="checkbox" id="setSoundToggle" checked> Notification Sound Alerts</label>
+            <div style="font-size:12px;color:#949ba4;margin-top:10px">Plays a soft chime on new messages and desktop alerts when minimized.</div>
+          </div>
+
+          <!-- SYSTEM & HOTKEYS -->
+          <div class="dc-pane" data-dcpanel="system">
+            <div class="dc-set-head"><h2>System &amp; Hotkeys</h2></div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#dbdee1;margin-bottom:10px"><input type="checkbox" id="setAutoGameToggle"> Auto-detect Running PC Game</label>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#dbdee1;margin-bottom:10px"><input type="checkbox" id="setAutoStartToggle"> Auto-start with Windows</label>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#dbdee1;margin-bottom:12px"><input type="checkbox" id="setPttToggle"> Push-to-Talk (Space)</label>
+            <div class="dc-acct-fields" style="margin:8px 0 0">
+              <div class="dc-acct-lbl">Shortcuts</div>
+              <div style="font-size:12.5px;color:#dbdee1">Toggle Mute: <b>Ctrl + Shift + M</b> &nbsp;·&nbsp; Toggle Deafen: <b>Ctrl + Shift + D</b> &nbsp;·&nbsp; Quick Switcher: <b>Ctrl + K</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="dc-set-footer">
+          <span style="font-size:12px;color:#949ba4">Changes update your live profile card immediately.</span>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn-sec" data-close="settingsModal">Cancel</button>
+            <button type="submit" class="btn-ok">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-bg hidden" id="profileModal"><div class="modal sm" id="profileModalBody"></div></div>
+  <div class="modal-bg hidden" id="listModal">
+    <div class="modal">
+      <div class="modal-head"><h3 id="listModalTitle">List</h3><button class="icon-btn" data-close="listModal">✕</button></div>
+      <div id="listModalBody"></div>
+    </div>
+  </div>
+  <div class="modal-bg hidden" id="searchModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🔍 Search Messages</h3><button class="icon-btn" data-close="searchModal">✕</button></div>
+      <form id="searchForm" style="display:flex;gap:8px;margin-bottom:12px">
+        <input id="searchInput" placeholder="Search keyword..." style="flex:1;background:#11131a;border:1px solid var(--line);border-radius:8px;padding:9px">
+        <button type="submit" class="btn-primary">Search</button>
+      </form>
+      <div id="searchResults"></div>
+    </div>
+  </div>
+  <div class="modal-bg hidden" id="incomingCallModal">
+    <div class="modal sm" style="text-align:center">
+      <h3 id="callTitle" style="margin-bottom:14px">Incoming Call</h3>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn-ok" id="btnAcceptCall">Accept</button>
+        <button class="btn-danger" id="btnDeclineCall">Decline</button>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal-bg hidden" id="pollModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>📊 Create Poll</h3><button class="icon-btn" data-close="pollModal">✕</button></div>
+      <form id="pollForm">
+        <div class="field"><label>Question</label><input id="pollQ" placeholder="What game tonight?" required></div>
+        <div class="field"><label>Options (one per line, 2–6)</label><textarea id="pollOpts" rows="4" placeholder="Valorant
+GTA RP
+Free Fire
+PUBG" required></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%">Post Poll</button>
+      </form>
+    </div>
+  </div>
+  <div class="ctx-menu hidden" id="ctxMenu"></div>
+  <div class="emoji-pop hidden" id="emojiPop"></div>
+    <div class="emoji-drawer hidden" id="emojiDrawer">
+    <input id="emojiSearch" placeholder="Search emojis..." autocomplete="off">
+    <div class="emoji-grid" id="emojiGrid"></div>
+  </div>
+  <div class="modal-bg hidden" id="quickModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>Quick Switcher (Ctrl+K)</h3><button class="icon-btn" data-close="quickModal">✕</button></div>
+      <input id="qsInput" placeholder="Jump to server, #channel, or @friend..." style="width:100%;background:#11131a;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;outline:none">
+      <div id="qsList" style="max-height:260px;overflow-y:auto"></div>
+    </div>
+  </div>
+  <div class="modal-bg hidden" id="soundModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>🎵 Voice Soundboard</h3><button class="icon-btn" data-close="soundModal">✕</button></div>
+      <div class="sb-grid" id="soundGrid"></div>
+    </div>
+  </div>
+  <div class="modal-bg hidden" id="folderModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>📁 Create Server Folder</h3><button class="icon-btn" data-close="folderModal">✕</button></div>
+      <form id="folderForm">
+        <div class="field"><label>Folder Name</label><input id="folderName" placeholder="e.g. Squads" required></div>
+        <div id="folderChecks" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px"></div>
+        <button type="submit" class="btn-primary" style="width:100%">Create Folder</button>
+      </form>
+    </div>
+  </div>
+    <div class="modal-bg hidden" id="discoverModal">
+    <div class="modal">
+      <div class="modal-head"><h3>🧭 Discover Public Servers</h3><button class="icon-btn" data-close="discoverModal">✕</button></div>
+      <div id="discoverList"></div>
+    </div>
+  </div>
+  <div class="modal-bg hidden" id="dmgModal">
+    <div class="modal sm">
+      <div class="modal-head"><h3>👥 Create Group DM</h3><button class="icon-btn" data-close="dmgModal">✕</button></div>
+      <form id="dmgForm">
+        <div class="field"><label>Group Name</label><input id="dmgName" placeholder="e.g. Weekend Squad" required></div>
+        <div id="dmgChecks" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px"></div>
+        <button type="submit" class="btn-primary" style="width:100%">Create Group DM</button>
+      </form>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+
+<div class="srv-dropdown hidden" id="srvDropdown"></div>
+  <div class="modal-bg hidden" id="shopModal">
+    <div class="modal wide" style="max-width:860px;max-height:88vh;overflow-y:auto">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <h3 style="margin:0">🛍 Kovex Shop</h3>
+          <span class="coin-pill">🪙 <span id="shopCoinBalance">1500</span> Coins</span>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseShop" data-close="shopModal" title="Close Shop">✕</button>
+      </div>
+      <div class="modal-tabs" id="shopTabs">
+        <button type="button" data-shoptab="all" class="active">All Items</button>
+        <button type="button" data-shoptab="decoration">Avatar Decorations</button>
+        <button type="button" data-shoptab="effect">Profile Effects</button>
+        <button type="button" data-shoptab="banner">Animated Banners</button>
+        <button type="button" data-shoptab="frame">Profile Frames</button>
+        <button type="button" data-shoptab="wishlist">♥ Wishlist</button>
+        <button type="button" data-shoptab="quests">🎯 Quests</button>
+      </div>
+      <div id="shopGridBody" class="shop-grid"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

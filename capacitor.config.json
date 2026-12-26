@@ -1,0 +1,13 @@
+{
+  "appId": "com.lakiyalive.kovexgamers",
+  "appName": "Kovex Gamers",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#1e1f22"
+  }
+}

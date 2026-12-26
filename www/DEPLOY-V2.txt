@@ -1,0 +1,25 @@
+=======================================================
+  KOVEX GAMERS v2.0.0 - UPGRADE GUIDE (LAKIYA LIVE)
+  Gmail 6-digit OTP/2FA • Server Roles • Kick/Ban • Security
+=======================================================
+
+1. UPGRADE LIVE CLOUDFLARE BACKEND (keeps all existing data!)
+   cd backend
+   npx wrangler d1 execute kovex-gamers-db --remote --file=./schema-v2.sql
+   npx wrangler deploy
+
+2. ENABLE GMAIL 6-DIGIT VERIFICATION CODE (Resend Free Tier):
+   - Create a free account at https://resend.com and get an API key.
+   - Inside backend/ folder run:
+       npx wrangler secret put RESEND_API_KEY
+       npx wrangler secret put RESEND_FROM
+     (For quick testing, RESEND_FROM can be: Kovex Gamers <onboarding@resend.dev>)
+
+3. DEPLOY WEB APP (with your Google Web Client ID already set!):
+   Inside KovexGamers-Web-v2.0.0 folder run:
+     npx wrangler pages deploy . --project-name=kovex-gamers --branch="Kovex Gamers"
+
+4. BUILD PC SETUP (.exe):
+   Copy your google-oauth.json into KovexGamers-v2.0.0 folder,
+   then right-click BUILD-SETUP.bat -> Run as administrator.
+   Output: dist\KovexGamers-Setup-2.0.0.exe

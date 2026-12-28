@@ -1,0 +1,55 @@
+name: Build Kovex Gamers Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Capacitor deps & add Android platform
+        run: |
+          npm install
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Copy Kovex Gamers Launcher Icons & Shortcuts
+        run: |
+          cp -r android-icons/res/mipmap-* android/app/src/main/res/
+          mkdir -p android/app/src/main/res/xml
+          cp android-icons/res/xml/shortcuts.xml android/app/src/main/res/xml/shortcuts.xml
+          cat << 'XML' > android/app/src/main/res/values/shortcuts_strings.xml
+          <resources>
+            <string name="shortcut_friends">Friends &amp; DMs</string>
+            <string name="shortcut_tourneys">Tournaments</string>
+            <string name="shortcut_settings">Settings</string>
+          </resources>
+          XML
+
+      - name: Build Android APK (Debug Installable)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload KovexGamers.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KovexGamers-v12.6.0-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

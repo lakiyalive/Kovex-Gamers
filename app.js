@@ -4173,3 +4173,74 @@ document.addEventListener('keydown', (e) => {
     }, 1200);
   }
 })();
+
+// --- v12.6.0 Android Back Button Guard (Never exit on 1 tap!) & Google WebView Fix ---
+(function initAndroidBackAndAuth() {
+  let lastBackAt = 0;
+
+  function handleSmartBack() {
+    // 1. Close Image Lightbox first
+    const lb = document.getElementById('imgLightboxModal');
+    if (lb && !lb.classList.contains('hidden')) {
+      lb.classList.add('hidden');
+      return true;
+    }
+    // 2. Close any open modal dialog
+    const openModals = Array.from(document.querySelectorAll('.modal-bg:not(.hidden)'));
+    if (openModals.length) {
+      openModals[openModals.length - 1].classList.add('hidden');
+      return true;
+    }
+    // 3. Close mobile drawers (Channels / Members)
+    const backdrop = document.getElementById('mobDrawerBackdrop');
+    if (document.body.classList.contains('mob-open-nav') || document.body.classList.contains('mob-open-members')) {
+      document.body.classList.remove('mob-open-nav', 'mob-open-members');
+      backdrop?.classList.add('hidden');
+      return true;
+    }
+    // 4. If inside a channel or DM, navigate back to Home/Friends
+    if (typeof state !== 'undefined' && state.activeView && state.activeView !== 'friends') {
+      document.getElementById('railHome')?.click();
+      return true;
+    }
+    // 5. Require double-tap Back within 2s to exit app
+    const now = Date.now();
+    if (now - lastBackAt < 2000) return false;
+    lastBackAt = now;
+    if (typeof toast === 'function') toast('Press Back again to exit Kovex Gamers');
+    return true;
+  }
+
+  // Push initial guard state so browser/WebView back fires popstate instead of exiting
+  try {
+    history.pushState({ kgGuard: 1 }, '');
+    window.addEventListener('popstate', () => {
+      const handled = handleSmartBack();
+      if (handled) history.pushState({ kgGuard: 1 }, '');
+    });
+  } catch {}
+
+  // Capacitor native Android hardware backButton hook (when running inside APK)
+  try {
+    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (capApp && capApp.addListener) {
+      capApp.addListener('backButton', () => {
+        const handled = handleSmartBack();
+        if (!handled && capApp.exitApp) capApp.exitApp();
+      });
+    }
+  } catch {}
+
+  // Detect Android WebView where Google OAuth GSI popup is blocked by Google (disallowed_useragent)
+  const isCapNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  const isWebView = isCapNative || /; wv\)/i.test(navigator.userAgent || '');
+  if (isWebView) {
+    document.addEventListener('click', (ev) => {
+      const gBtn = ev.target.closest('#btnGoogleLogin, #googleSignInBtn, .google-btn, [id*="google" i]');
+      if (!gBtn) return;
+      if (typeof toast === 'function') {
+        toast('Google blocks WebView login — please sign in with Email & Password in the APK (or use Chrome for Google login).');
+      }
+    }, true);
+  }
+})();

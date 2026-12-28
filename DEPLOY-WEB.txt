@@ -1,0 +1,20 @@
+=======================================================
+  KOVEX GAMERS WEB APP v1.0.0 (PC + Mobile Browsers)
+  Live Backend: https://kovex-gamers-api.lakiyalive.workers.dev
+  Powered by LAKIYA LIVE
+=======================================================
+
+HOW TO DEPLOY TO https://kovex-gamers.pages.dev :
+1. Extract this ZIP to a folder (e.g. C:\KovexGamersWeb)
+2. Open cmd inside that folder and run:
+
+   npx wrangler pages deploy . --project-name=kovex-gamers --branch="Kovex Gamers"
+
+3. Done! Open https://kovex-gamers.pages.dev in any browser
+   (Chrome, Edge, Safari, Android, iPhone) and use the full app!
+
+OPTIONAL - ENABLE GOOGLE / GMAIL SIGN-IN ON WEB:
+1. Create a "Web application" OAuth Client ID in Google Cloud Console.
+2. Add https://kovex-gamers.pages.dev to Authorized JavaScript origins.
+3. Paste the Client ID into config.js -> GOOGLE_CLIENT_ID: '...'
+4. Run the wrangler pages deploy command above again.

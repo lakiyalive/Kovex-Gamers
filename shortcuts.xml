@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+    android:shortcutId="friends"
+    android:enabled="true"
+    android:icon="@mipmap/ic_launcher"
+    android:shortcutShortLabel="@string/shortcut_friends"
+    android:shortcutLongLabel="@string/shortcut_friends">
+    <intent android:action="android.intent.action.VIEW" android:data="kovexgamers://tab/home" />
+  </shortcut>
+  <shortcut
+    android:shortcutId="tournaments"
+    android:enabled="true"
+    android:icon="@mipmap/ic_launcher"
+    android:shortcutShortLabel="@string/shortcut_tourneys"
+    android:shortcutLongLabel="@string/shortcut_tourneys">
+    <intent android:action="android.intent.action.VIEW" android:data="kovexgamers://tab/tourneys" />
+  </shortcut>
+  <shortcut
+    android:shortcutId="settings"
+    android:enabled="true"
+    android:icon="@mipmap/ic_launcher"
+    android:shortcutShortLabel="@string/shortcut_settings"
+    android:shortcutLongLabel="@string/shortcut_settings">
+    <intent android:action="android.intent.action.VIEW" android:data="kovexgamers://tab/settings" />
+  </shortcut>
+</shortcuts>

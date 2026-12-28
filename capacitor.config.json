@@ -3,11 +3,13 @@
   "appName": "Kovex Gamers",
   "webDir": "www",
   "server": {
-    "androidScheme": "https",
-    "cleartext": false
+    "androidScheme": "https"
   },
-  "android": {
-    "allowMixedContent": false,
-    "backgroundColor": "#1e1f22"
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#090d1a",
+      "showSpinner": false
+    }
   }
 }

@@ -1,7 +1,8 @@
 {
-  "name": "kovex-gamers-android",
-  "version": "10.1.0",
-  "description": "Kovex Gamers Android APK Project (Powered by LAKIYA LIVE)",
+  "name": "kovex-gamers-mobile",
+  "version": "12.5.0",
+  "private": true,
+  "description": "Kovex Gamers Android & iOS Mobile App (Capacitor). Powered by LAKIYA LIVE.",
   "scripts": {
     "android:init": "npx cap add android",
     "android:sync": "npx cap sync android",
@@ -12,6 +13,7 @@
     "@capacitor/android": "^6.1.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2"
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/assets": "^3.0.5"
   }
 }

@@ -1,0 +1,16 @@
+=== Kovex Gamers v5.0.0 Deployment Guide ===
+Powered by LAKIYA LIVE
+
+1. BACKEND (Cloudflare Worker + D1):
+   cd KovexGamers-v5.0.0\backend
+   npx wrangler d1 execute kovex-gamers-db --remote -y --file=./schema-v5.sql
+   npx wrangler deploy
+
+2. WEB / MOBILE PWA (Cloudflare Pages):
+   cd KovexGamers-Web-v5.0.0
+   npx wrangler pages deploy . --project-name=kovex-gamers --branch="Kovex Gamers"
+
+3. PC APP (.exe installer):
+   - Copy your google-oauth.json into KovexGamers-v5.0.0\
+   - Right-click BUILD-SETUP.bat -> Run as administrator
+   - Output: dist\KovexGamers-Setup-5.0.0.exe
